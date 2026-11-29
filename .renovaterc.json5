@@ -99,6 +99,15 @@
     },
     {
       description: [
+        'flate gets a human review: v0.8.0 hung on full renders and v0.8.1 reported OCIRepositories without status on changed-only renders. Test a new version on a PR that changes cluster-settings before merging it.',
+      ],
+      matchPackageNames: [
+        'home-operations/flate',
+      ],
+      automerge: false,
+    },
+    {
+      description: [
         'Flux Operator Group',
       ],
       groupName: 'Flux Operator',
