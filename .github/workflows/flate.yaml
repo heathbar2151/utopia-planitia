@@ -24,7 +24,7 @@ jobs:
   flate:
     name: Flate
     runs-on: ubuntu-latest
-    # A normal run takes under a minute. flate v0.8.0 could loop forever in
+    # A normal run takes under a minute. flate v0.8.0 looped forever in
     # discovery, which ran until GitHub's 6 hour limit.
     timeout-minutes: 10
     permissions:
@@ -52,7 +52,7 @@ jobs:
 
       - name: Setup flate
         if: ${{ steps.changes.outputs.relevant == 'true' }}
-        uses: home-operations/flate/action@da0b09e42e36df3e4b1f5ac5c611df444a7690b4 # v0.8.1
+        uses: home-operations/flate/action@bbb6ebc344da051752dbdb1b413860ceffcfb63d # v0.7.3
         with:
           cache: "true"
 
