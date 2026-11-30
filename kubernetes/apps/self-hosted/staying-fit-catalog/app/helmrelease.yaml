@@ -21,10 +21,8 @@ spec:
     controllers:
       # One catalog per environment, each with its own database. The catalog
       # runs its own migrations at startup and exits if CATALOG_DATABASE_URL
-      # is missing or no caller secret is set. It accepts the shared
-      # CATALOG_CALLER_SECRET (as the instance "legacy") next to the
-      # per-instance CATALOG_CALLER_SECRET_SFN ones until every api sends its
-      # own; v0.86.0 drops the shared one. No ingress: only api calls it
+      # is missing or no CATALOG_CALLER_SECRET_<NAME> is set (one per calling
+      # instance, externalsecret.yaml). No ingress: only api calls it
       # (networkpolicy.yaml in the namespace folder).
       prod:
         annotations:
@@ -50,9 +48,10 @@ spec:
               RUST_LOG: info
               OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
               OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=prod
+              # The operator's routes need the operator secret and this
+              # instance's caller secret, so only prod's api can use them.
+              CATALOG_OPERATOR_INSTANCE: sf1
             envFrom:
-              - secretRef:
-                  name: staying-fit-catalog-prod-caller
               - secretRef:
                   name: staying-fit-catalog-prod-callers
               - secretRef:
@@ -106,8 +105,6 @@ spec:
               OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
               OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=dev
             envFrom:
-              - secretRef:
-                  name: staying-fit-catalog-dev-caller
               - secretRef:
                   name: staying-fit-catalog-dev-callers
               - secretRef:
