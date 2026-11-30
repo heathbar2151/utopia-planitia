@@ -98,7 +98,7 @@ spec:
               - secretRef:
                   name: staying-fit-integrations-caller
               - secretRef:
-                  name: staying-fit-catalog-prod-caller
+                  name: staying-fit-catalog-caller-sf1
               # CATALOG_OPERATOR_SECRET: only prod hosts the operator panel.
               - secretRef:
                   name: staying-fit-catalog-prod-operator

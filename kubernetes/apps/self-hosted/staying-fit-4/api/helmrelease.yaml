@@ -98,7 +98,7 @@ spec:
               - secretRef:
                   name: staying-fit-integrations-caller
               - secretRef:
-                  name: staying-fit-catalog-prod-caller
+                  name: staying-fit-catalog-caller-sf4
             # Keep serving for 5s after the pod is marked for deletion, before
             # SIGTERM starts graceful shutdown - gives the gateway and
             # Cilium's service LB time to stop routing new connections here
