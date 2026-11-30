@@ -21,7 +21,10 @@ spec:
     controllers:
       # One catalog per environment, each with its own database. The catalog
       # runs its own migrations at startup and exits if CATALOG_DATABASE_URL
-      # or CATALOG_CALLER_SECRET is missing. No ingress: only api calls it
+      # is missing or no caller secret is set. It accepts the shared
+      # CATALOG_CALLER_SECRET (as the instance "legacy") next to the
+      # per-instance CATALOG_CALLER_SECRET_SFN ones until every api sends its
+      # own; v0.86.0 drops the shared one. No ingress: only api calls it
       # (networkpolicy.yaml in the namespace folder).
       prod:
         annotations:
@@ -50,6 +53,8 @@ spec:
             envFrom:
               - secretRef:
                   name: staying-fit-catalog-prod-caller
+              - secretRef:
+                  name: staying-fit-catalog-prod-callers
               - secretRef:
                   name: staying-fit-catalog-prod-db
               - secretRef:
@@ -103,6 +108,8 @@ spec:
             envFrom:
               - secretRef:
                   name: staying-fit-catalog-dev-caller
+              - secretRef:
+                  name: staying-fit-catalog-dev-callers
               - secretRef:
                   name: staying-fit-catalog-dev-db
             probes: *probes
