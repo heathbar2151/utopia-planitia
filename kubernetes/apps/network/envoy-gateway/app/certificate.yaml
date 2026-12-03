@@ -9,6 +9,13 @@ spec:
   issuerRef:
     name: letsencrypt-production
     kind: ClusterIssuer
+  # ECDSA P-256 instead of the RSA 2048 default: smaller certificate and
+  # faster handshakes. Always makes cert-manager generate a new key on each
+  # issue, which also makes it reissue now that the algorithm changed.
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Always
   commonName: "${SECRET_DOMAIN}"
   dnsNames:
     - "${SECRET_DOMAIN}"
