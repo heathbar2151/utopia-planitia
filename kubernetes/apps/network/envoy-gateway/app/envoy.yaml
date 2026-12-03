@@ -165,6 +165,14 @@ spec:
   tcpKeepalive: {}
   tls:
     minVersion: "1.2"
+    # Hybrid post-quantum key exchange first (X25519 + ML-KEM-768), so
+    # recorded traffic stays safe from a future quantum computer. Clients
+    # without ML-KEM fall back to X25519. Envoy's default is X25519 and
+    # P-256 only.
+    ecdhCurves:
+      - X25519MLKEM768
+      - X25519
+      - P-256
     alpnProtocols:
       - h2
       - http/1.1
