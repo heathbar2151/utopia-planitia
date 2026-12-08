@@ -61,7 +61,7 @@ spec:
           app:
             image:
               repository: ghcr.io/bluetellarite/staying-fit-api
-              tag: v0.89.1
+              tag: v0.89.2
             env:
               RUST_LOG: info
               # OpenTelemetry tracing: setting the endpoint
