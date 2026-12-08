@@ -12,7 +12,12 @@ spec:
       name: kube-prometheus-stack-prometheus
   oidc:
     provider:
+      # Endpoints set so Envoy Gateway skips the discovery fetch: one
+      # timed-out fetch marks the policy Invalid and the route returns 500.
       issuer: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/prometheus/
+      authorizationEndpoint: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/authorize/
+      tokenEndpoint: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/token/
+      endSessionEndpoint: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/prometheus/end-session/
     clientIDRef:
       group: ""
       kind: Secret
@@ -37,7 +42,12 @@ spec:
       name: kube-prometheus-stack-alertmanager
   oidc:
     provider:
+      # Endpoints set so Envoy Gateway skips the discovery fetch: one
+      # timed-out fetch marks the policy Invalid and the route returns 500.
       issuer: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/alertmanager/
+      authorizationEndpoint: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/authorize/
+      tokenEndpoint: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/token/
+      endSessionEndpoint: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/alertmanager/end-session/
     clientIDRef:
       group: ""
       kind: Secret
