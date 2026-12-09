@@ -15,7 +15,7 @@ clusterEndpoint: ENC[AES256_GCM,data:k7c8oPhO57IWOqUY0KdkVxwSjZ3gqYPAOYk=,iv:fGf
 # renovate: datasource=github-releases depName=siderolabs/talos
 talosVersion: v1.14.5
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetesVersion: v1.36.5
+kubernetesVersion: v1.36.8
 # Talos Image Factory schematic (system extensions).
 schematicId: 0919add3444b3543ce760f167437808b941b01d4f46e7eb531ca00096ceb087e
 # Talos secrets bundle (CA, keys, tokens), SOPS-encrypted.
