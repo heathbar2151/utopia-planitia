@@ -29,8 +29,9 @@ spec:
 ---
 # yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
 # staying-fit integrations: the only staying-fit pods that call the
-# internet, each to one upstream host. They opt out of the baseline, so
-# these are their only rules. Every instance's api is in the ingress list.
+# internet. usda and off each reach one upstream host, recipes any public
+# website. They opt out of the baseline, so these are their only rules.
+# Every instance's api is in the ingress list.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -131,6 +132,71 @@ spec:
         - matchName: world.openfoodfacts.org
       toPorts:
         - ports:
+            - port: "443"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+            app.kubernetes.io/instance: otel-collector
+      toPorts:
+        - ports:
+            - port: "4317"
+              protocol: TCP
+---
+# yaml-language-server: $schema=https://kubernetes-schemas.pages.dev/cilium.io/ciliumnetworkpolicy_v2.json
+# recipes fetches any public website a member names, so it gets the
+# internet on 80 and 443 instead of one upstream host. The CIDR excepts
+# (same list as the baseline) keep the LAN out; in-cluster endpoints are
+# not "world", so toCIDRSet doesn't reach them either. The app also
+# refuses private and reserved addresses itself, on every redirect.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: staying-fit-integrations-recipes
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/instance: staying-fit-integrations
+      app.kubernetes.io/controller: recipes
+  ingress:
+    # Kubelet probes.
+    - fromEntities: ["host"]
+    - fromEndpoints:
+        - matchExpressions:
+            - key: app.kubernetes.io/controller
+              operator: In
+              values:
+                - ${SECRET_SF1_NAME}-api
+                - ${SECRET_SF2_NAME}-api
+                - ${SECRET_SF3_NAME}-api
+                - ${SECRET_SF4_NAME}-api
+      toPorts:
+        - ports:
+            - port: "3010"
+              protocol: TCP
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
             - port: "443"
               protocol: TCP
     - toEndpoints:

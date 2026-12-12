@@ -61,7 +61,7 @@ spec:
           app:
             image:
               repository: ghcr.io/bluetellarite/staying-fit-api
-              tag: v0.90.0
+              tag: v0.91.0
             env:
               RUST_LOG: info
               # OpenTelemetry tracing: setting the endpoint
@@ -82,6 +82,7 @@ spec:
               # that lookup off.
               USDA_INTEGRATION_URL: http://staying-fit-integrations-usda.self-hosted.svc.cluster.local:3010
               OFF_INTEGRATION_URL: http://staying-fit-integrations-off.self-hosted.svc.cluster.local:3010
+              RECIPES_INTEGRATION_URL: http://staying-fit-integrations-recipes.self-hosted.svc.cluster.local:3010
               # Dark launch: api polls and caches the catalog, the admin page shows
               # drift, no page reads from it yet.
               CATALOG_URL: http://staying-fit-catalog-dev.self-hosted.svc.cluster.local:3020

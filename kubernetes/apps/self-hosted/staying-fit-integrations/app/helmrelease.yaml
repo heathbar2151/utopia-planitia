@@ -20,8 +20,8 @@ spec:
   values:
     controllers:
       # One integration per Deployment, so each gets its own egress rule
-      # (networkpolicy.yaml in the namespace folder). Both exit 2 at
-      # startup if their config is incomplete.
+      # (networkpolicy.yaml in the namespace folder). Each exits 2 at
+      # startup if its config is incomplete.
       usda:
         annotations:
           reloader.stakater.com/auto: "true"
@@ -29,7 +29,7 @@ spec:
           app:
             image: &image
               repository: ghcr.io/bluetellarite/staying-fit-integrations
-              tag: v0.90.0
+              tag: v0.91.0
             env:
               INTEGRATION: usda
               RUST_LOG: info
@@ -89,11 +89,29 @@ spec:
             probes: *probes
             securityContext: *securityContext
             resources: *resources
+      # Imports a recipe from a web address a member names.
+      recipes:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image: *image
+            env:
+              INTEGRATION: recipes
+              RUST_LOG: info
+              OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
+              OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=prod
+            envFrom:
+              - secretRef:
+                  name: staying-fit-integrations-caller
+            probes: *probes
+            securityContext: *securityContext
+            resources: *resources
     defaultPodOptions:
       imagePullSecrets:
         - name: staying-fit-ghcr-secret
       labels:
-        # Fenced only by staying-fit-integrations-usda/-off (namespace
+        # Fenced only by staying-fit-integrations-usda/-off/-recipes (namespace
         # networkpolicy.yaml), not by the baseline's internet egress.
         network-policy/baseline: exclude
       securityContext:
@@ -110,6 +128,11 @@ spec:
             port: 3010
       "off":
         controller: "off"
+        ports:
+          http:
+            port: 3010
+      recipes:
+        controller: recipes
         ports:
           http:
             port: 3010
