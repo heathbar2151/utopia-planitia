@@ -5,12 +5,14 @@
 | Date | 2026-12-21 |
 | Alert | `KubeCPUOvercommit` (warning) |
 | Impact | None. Actual CPU use was about 1.6 of 36 CPUs. The alert is about what the scheduler could place if a node died, not about load. |
-| Status | Mitigated (fix PR open) |
+| Status | Resolved |
 
 ## What happened
 
 - 15:36 to 15:40: a new staying-fit instance (staying-fit-5, PR #148) rolled out: api, web and its own catalog.
 - 15:48: `KubeCPUOvercommit` fired: "overcommitted CPU resource requests for Pods by 0.04 CPU shares and cannot tolerate node failure".
+- 16:00 to 16:07: the fix (#150) rolled out. Rook restarted the mons, then the mgrs, then the OSDs one at a time. `CephOSDDownHigh` fired at 16:04 while each OSD restarted, and PGs were briefly `active+undersized+degraded`. Plex restarted at 16:07.
+- 16:07: all 81 PGs `active+clean`, `HEALTH_OK`, no daemon restarts. Both alerts cleared.
 
 ## Root cause
 
@@ -32,12 +34,14 @@ Rook-Ceph alone requested 11.6 CPU, nearly a whole node. Plex reserved a third o
 
 ## Fix
 
-Lower the CPU requests to match real use, with headroom (fix PR, `fix/cpu-requests-overcommit`):
+Lower the CPU requests to match real use, with headroom (#150):
 
 - Rook-Ceph (`cephClusterSpec.resources` in the rook-ceph-cluster HelmRelease): mon 250m, OSD 500m (extra room for recovery and backfill), mgr 250m, log collector 25m. Helm merges these with the chart defaults, so memory requests and limits are unchanged.
 - Plex: 4000m to 1500m.
 
 This frees about 7.7 CPU of requests. Rook restarts the mons and OSDs one at a time when their spec changes, and Plex restarts once.
+
+Expect `CephOSDDownHigh` (critical) while each OSD restarts during a change like this. It clears once the OSD rejoins and the PGs recover, a few minutes in total on this cluster. A Pending OSD pod during the rollout is its init containers running, not a scheduling problem.
 
 ## Prevention
 

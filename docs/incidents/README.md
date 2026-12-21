@@ -49,7 +49,7 @@ The queries or commands that show it's healthy again.
 
 | Date | Incident | Status |
 |---|---|---|
-| 2026-12-21 | [KubeCPUOvercommit: CPU requests sized far above real use](./2026-12-21-cpu-overcommit.md) | Mitigated |
+| 2026-12-21 | [KubeCPUOvercommit: CPU requests sized far above real use](./2026-12-21-cpu-overcommit.md) | Resolved |
 | 2026-12-08 | [Frigate down: OIDC discovery fetch timed out](./2026-12-08-frigate-oidc-discovery-timeout.md) | Resolved |
 | 2026-11-27 | [Zulip unready after a RabbitMQ restart](./2026-11-27-zulip-rabbitmq-stale-connection.md) | Resolved |
 | 2026-11-27 | [etcd fragmentation alert after adding Kyverno](./2026-11-27-etcd-fragmentation.md) | Mitigated |
