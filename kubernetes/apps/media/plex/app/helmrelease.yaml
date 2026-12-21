@@ -57,8 +57,12 @@ spec:
               readOnlyRootFilesystem: true
               capabilities: { drop: ["ALL"] }
             resources:
+              # Transcoding runs on the iGPU (i915), so CPU stays low: about
+              # 1.2 CPU at peak over 30 days. No CPU limit, so it can still
+              # burst. 4 CPU reserved a third of a node for nothing
+              # (docs/incidents/2026-12-21-cpu-overcommit.md).
               requests:
-                cpu: 4000m
+                cpu: 1500m
               limits:
                 gpu.intel.com/i915: 1
                 memory: 20Gi

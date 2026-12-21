@@ -96,17 +96,34 @@ spec:
             enabled: true
           - name: rook
             enabled: true
+      # Helm merges this map with the chart defaults, so only what's set here
+      # changes; memory requests and limits not listed keep the defaults.
+      # CPU requests are sized to real use, not the chart's 1 CPU per mon and
+      # OSD: each daemon peaked around 0.03 CPU over 30 days, and the chart
+      # values reserved most of a node, which tripped KubeCPUOvercommit
+      # (docs/incidents/2026-12-21-cpu-overcommit.md). There are no CPU
+      # limits, so a daemon can still burst during recovery or backfill.
       # The active mgr leaks ~150 MiB/day on Ceph 20.2.4, in steps at the
       # hourly volsync snapshot window. The chart's 1Gi limit OOMed it about
       # every 6 days; 2Gi stretches that while the leak is reported upstream.
-      # Other daemons keep the chart defaults (Helm merges this map).
       resources:
         mgr:
           requests:
-            cpu: 500m
+            cpu: 250m
             memory: 512Mi
           limits:
             memory: 2Gi
+        mon:
+          requests:
+            cpu: 250m
+        # OSDs keep more headroom than the mons for recovery and backfill.
+        osd:
+          requests:
+            cpu: 500m
+        # A sidecar in every mon and OSD pod that rotates logs once a day.
+        logcollector:
+          requests:
+            cpu: 25m
       network:
         provider: host
         connections:
