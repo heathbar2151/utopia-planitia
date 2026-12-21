@@ -112,11 +112,42 @@ spec:
             probes: *probes
             securityContext: *securityContext
             resources: *resources
+      # Instance 5's own catalog (a separate gym that shares no catalog data
+      # with prod or dev). It reviews its suggestions in instance 5's
+      # operator panel.
+      sf5:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          init-db:
+            image: *initImage
+            envFrom:
+              - secretRef:
+                  name: staying-fit-catalog-sf5-init-db
+            securityContext: *securityContext
+        containers:
+          app:
+            image: *image
+            env:
+              RUST_LOG: info
+              OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
+              OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=prod
+              CATALOG_OPERATOR_INSTANCE: sf5
+            envFrom:
+              - secretRef:
+                  name: staying-fit-catalog-sf5-callers
+              - secretRef:
+                  name: staying-fit-catalog-sf5-db
+              - secretRef:
+                  name: staying-fit-catalog-sf5-operator
+            probes: *probes
+            securityContext: *securityContext
+            resources: *resources
     defaultPodOptions:
       imagePullSecrets:
         - name: staying-fit-ghcr-secret
       labels:
-        # Fenced only by staying-fit-catalog-prod/-dev (namespace
+        # Fenced only by staying-fit-catalog-prod/-dev/-sf5 (namespace
         # networkpolicy.yaml), not by the baseline's internet egress.
         network-policy/baseline: exclude
       securityContext:
@@ -133,6 +164,11 @@ spec:
             port: 3020
       dev:
         controller: dev
+        ports:
+          http:
+            port: 3020
+      sf5:
+        controller: sf5
         ports:
           http:
             port: 3020

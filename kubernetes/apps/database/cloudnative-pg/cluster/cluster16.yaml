@@ -73,6 +73,13 @@ spec:
         bypassrls: false
         passwordSecret:
           name: postgres16-${SECRET_SF4_NAME}-app
+      - name: ${SECRET_SF5_DB}_app
+        ensure: present
+        login: true
+        superuser: false
+        bypassrls: false
+        passwordSecret:
+          name: postgres16-${SECRET_SF5_NAME}-app
   resources:
     requests:
       cpu: 100m
