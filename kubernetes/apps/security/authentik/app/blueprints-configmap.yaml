@@ -124,21 +124,6 @@ data:
           name: ${SECRET_AK_GROUP_SF4_ADMIN}
         attrs:
           is_superuser: false
-      # Instance 5 is decommissioned; these delete its
-      # groups. Drop them, and its absent app and provider below, once
-      # applied.
-      - model: authentik_core.group
-        state: absent
-        identifiers:
-          name: ${SECRET_AK_GROUP_SF5_USERS}
-      - model: authentik_core.group
-        state: absent
-        identifiers:
-          name: ${SECRET_AK_GROUP_SF5_ADMIN}
-      - model: authentik_core.group
-        state: absent
-        identifiers:
-          name: ${SECRET_AK_GROUP_SF5_OPERATOR}
       - model: authentik_core.group
         state: present
         identifiers:
@@ -537,16 +522,6 @@ data:
           enabled: true
           negate: false
           timeout: 30
-      # Instance 5 is decommissioned; this deletes its
-      # application (its bindings go with it) and provider.
-      - model: authentik_core.application
-        state: absent
-        identifiers:
-          slug: ${SECRET_SF5_AK_SLUG}
-      - model: authentik_providers_oauth2.oauth2provider
-        state: absent
-        identifiers:
-          name: Provider for ${SECRET_SF5_AK_NAME}
 
       # --- Radarr --- Envoy Gateway's
       # SecurityPolicy is the OIDC relying party here, not Radarr itself -
