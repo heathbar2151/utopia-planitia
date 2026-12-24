@@ -53,3 +53,33 @@ spec:
           for: 15m
           labels:
             severity: warning
+    - name: agent-sandbox
+      rules:
+        - alert: AgentHostDown
+          annotations:
+            summary: The agent-sandbox host has not answered a scrape for 30 minutes.
+          expr: up{role="agent-sandbox"} == 0
+          for: 30m
+          labels:
+            severity: warning
+        - alert: AgentSandboxMetricsStale
+          annotations:
+            summary: The agent-sandbox metrics file on {{ $labels.instance }} is more than 5 minutes old; agent-sandbox-metrics.timer may have stopped.
+          expr: time() - node_textfile_mtime_seconds{role="agent-sandbox", file=~".*agent_sandbox.prom"} > 300
+          for: 15m
+          labels:
+            severity: warning
+        - alert: AgentSandboxNoSession
+          annotations:
+            summary: Sandbox {{ $labels.persona }} is running without a live broker session.
+          expr: agent_sandbox_session_live{role="agent-sandbox"} == 0
+          for: 15m
+          labels:
+            severity: warning
+        - alert: AgentSandboxSwapping
+          annotations:
+            summary: Sandbox {{ $labels.persona }} is swapping in more than 1 MiB/s; it needs more memory.
+          expr: rate(agent_sandbox_swapin_bytes_total{role="agent-sandbox"}[5m]) > 1048576
+          for: 15m
+          labels:
+            severity: warning

@@ -8,6 +8,12 @@ spec:
   staticConfigs:
     - targets:
         - ${SECRET_NAS_HOST}:9100
+    # The agent-sandbox host. Its alerts match role, not a hostname, and
+    # Alertmanager mutes them overnight.
+    - targets:
+        - ${SECRET_AGENT_HOST_IP}:9100
+      labels:
+        role: agent-sandbox
   metricsPath: /metrics
   relabelings:
     - action: replace
