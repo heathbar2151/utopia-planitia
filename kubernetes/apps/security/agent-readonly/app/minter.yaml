@@ -1,0 +1,42 @@
+---
+# Mints agent-readonly tokens for the agent-sandbox launcher on
+# operator-endpoint, so it never uses the admin role. It can do one thing:
+# create tokens for agent-readonly. Its own token, in the Secret below, has no
+# expiry; it stays valid until the Secret or this ServiceAccount is deleted.
+# Whoever holds it gets agent-readonly's read-only access and picks the token
+# lifetime (the launcher asks for 8h). Revoke it by deleting the Secret.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-token-minter
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: agent-token-minter
+  annotations:
+    kubernetes.io/service-account.name: agent-token-minter
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agent-token-minter
+rules:
+  - apiGroups: [""]
+    resources: [serviceaccounts/token]
+    resourceNames: [agent-readonly]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agent-token-minter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: agent-token-minter
+subjects:
+  - kind: ServiceAccount
+    name: agent-token-minter
+    namespace: security # keep
