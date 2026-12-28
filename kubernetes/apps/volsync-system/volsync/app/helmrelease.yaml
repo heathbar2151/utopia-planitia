@@ -27,6 +27,9 @@ spec:
       namespace: kube-system
   values:
     manageCRDs: true
+    resources:
+      requests:
+        memory: 192Mi
     replicaCount: 2
     metrics:
       disableAuth: true
