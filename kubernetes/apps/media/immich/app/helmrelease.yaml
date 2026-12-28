@@ -79,7 +79,7 @@ spec:
             resources:
               requests:
                 cpu: 500m
-                memory: 1Gi
+                memory: 1536Mi
               limits:
                 # QuickSync for video transcoding (enable "qsv" in Immich's
                 # video transcoding settings).
