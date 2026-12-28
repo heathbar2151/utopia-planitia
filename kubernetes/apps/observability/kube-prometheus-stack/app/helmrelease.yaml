@@ -121,8 +121,9 @@ spec:
           - auto-gomemlimit
           - memory-snapshot-on-shutdown
           - new-service-discovery-manager
-        retention: 3d
-        retentionSize: 15GB
+        # About 1.2GB/day; the size cap leaves ~10GB of the 40Gi volume free.
+        retention: 21d
+        retentionSize: 32GB
         resources:
           requests:
             cpu: 300m
