@@ -17,3 +17,4 @@ resources:
   - ./staying-fit-catalog/ks.yaml
   - ./zulip/ks.yaml
   - ./donetick/ks.yaml
+  - ./huticket/ks.yaml
