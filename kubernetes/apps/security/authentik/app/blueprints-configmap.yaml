@@ -1499,6 +1499,8 @@ data:
             - urn:ietf:params:oauth:grant-type:device_code
             - refresh_token
           client_id: Q9ipYu3l6udzMZH46rhyexOM07O5bDMoUUs0ztVW
+          # Device code only, no redirects, but Authentik requires the field.
+          redirect_uris: []
           issuer_mode: per_provider
           sub_mode: hashed_user_id
           include_claims_in_id_token: true
