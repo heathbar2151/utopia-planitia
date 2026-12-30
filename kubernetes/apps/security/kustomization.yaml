@@ -6,5 +6,4 @@ namespace: security
 components:
   - ../../components/common
 resources:
-  - ./agent-readonly/ks.yaml
   - ./authentik/ks.yaml

@@ -128,7 +128,7 @@ After the February 2025 render I stopped re-rendering and started maintaining th
 
 - [actions-runner-controller](https://github.com/actions/actions-runner-controller) runs self-hosted GitHub Actions runners in the cluster.
 - The [Flux Operator](https://github.com/controlplaneio-fluxcd/flux-operator) web UI, read only, behind Authentik.
-- An `agent-readonly` ServiceAccount lets AI agents get, list and watch cluster state, with no access to Secrets, ConfigMaps, logs or exec.
+- ~~An `agent-readonly` ServiceAccount lets AI agents get, list and watch cluster state, with no access to Secrets, ConfigMaps, logs or exec.~~ Archived 2026-12-30: agents now ask people for cluster checks instead.
 - Intel GPU device plugin and Node Feature Discovery, so Plex, Immich and Frigate can use the iGPU.
 
 ---
