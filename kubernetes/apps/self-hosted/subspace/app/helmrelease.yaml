@@ -1,0 +1,140 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# subspace: the request queue where the sandboxed agents ask people for
+# things only a person can do (heathbar2151/subspace). Everything lives in
+# Postgres (postgres16), so there's no volume. People sign in with
+# Authentik (device code flow, blueprint in security/authentik); agents
+# bring short tokens that the agent-sandbox broker signs with the agent key.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: subspace
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: subspace
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    controllers:
+      subspace:
+        # The event stream hub and migrations assume one process.
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          init-db:
+            image:
+              repository: ghcr.io/home-operations/postgres-init
+              tag: 18
+            envFrom:
+              - secretRef:
+                  name: subspace-init-db
+        containers:
+          app:
+            image:
+              repository: ghcr.io/heathbar2151/subspace
+              tag: v0.1.0@sha256:eb9fef9e4450f397aea7a11ee5b1599a9b3eb00de6d18ef38057f1b5ff180fd1
+            env:
+              # Secrets as files; with both the variable and its _FILE
+              # set, subspace refuses to start.
+              SUBSPACE_DB_FILE: /run/secrets/subspace/SUBSPACE_DB
+              SUBSPACE_AGENT_KEY_FILE: /run/secrets/subspace/SUBSPACE_AGENT_KEY
+              SUBSPACE_AGENT_ISSUER: agent-sandbox-broker
+              SUBSPACE_OIDC_ISSUER: https://${SECRET_HOST_AUTHENTIK}.${SECRET_DOMAIN}/application/o/subspace/
+              # Public client: the ID is no secret (same as the blueprint's).
+              SUBSPACE_OIDC_CLIENT_ID: Q9ipYu3l6udzMZH46rhyexOM07O5bDMoUUs0ztVW
+              SUBSPACE_OIDC_ADMIN_GROUP: ${SECRET_AK_GROUP_SUBSPACE_ADMIN}
+              SUBSPACE_OIDC_MEMBER_GROUP: ${SECRET_AK_GROUP_SUBSPACE_USERS}
+            probes:
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  # Migrations run before /health answers.
+                  httpGet:
+                    path: /health
+                    port: &port 8080
+                  periodSeconds: 2
+                  failureThreshold: 30
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 3
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  # Checks the database too.
+                  httpGet:
+                    path: /ready
+                    port: *port
+                  periodSeconds: 5
+                  timeoutSeconds: 3
+                  failureThreshold: 2
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 256Mi
+        pod:
+          # The server gives open requests and event streams 30s to finish.
+          terminationGracePeriodSeconds: 40
+    defaultPodOptions:
+      imagePullSecrets:
+        - name: subspace-ghcr-secret
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: subspace
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gatus.home-operations.com/endpoint: |-
+            path: /health
+        hostnames: ["subspace.${SECRET_DOMAIN}"]
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        # No route timeout: /api/v1/events is a long-lived stream, and the
+        # gateway's own request timeout is already off (0s). The server
+        # sends a keepalive every 25s.
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      # App container only: postgres-init gets its own secret.
+      secrets:
+        type: secret
+        name: subspace-secret
+        advancedMounts:
+          subspace:
+            app:
+              - path: /run/secrets/subspace
+                readOnly: true
