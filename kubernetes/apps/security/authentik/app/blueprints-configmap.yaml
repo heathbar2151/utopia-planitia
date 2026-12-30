@@ -1489,6 +1489,34 @@ data:
           domain: ${SECRET_DOMAIN}
         attrs:
           flow_device_code: !Find [authentik_flows.flow, [slug, device-code]]
+      # subspace's own authorization flow: a consent screen on every
+      # sign-in. Together with the client printing the plain link (the
+      # person types the code), it stops device code phishing, where a
+      # link someone else started signs in whoever clicks it. Sign-in
+      # happens about once a month (30 day refresh tokens), so the extra
+      # click is cheap. The shared explicit-consent flow remembers consent
+      # for 4 weeks, which would let a phishing link through.
+      - model: authentik_stages_consent.consentstage
+        state: present
+        identifiers:
+          name: subspace-consent
+        attrs:
+          mode: always_require
+      - model: authentik_flows.flow
+        state: present
+        identifiers:
+          slug: subspace-authorization
+        attrs:
+          name: subspace authorization
+          title: Sign in to subspace
+          designation: authorization
+          authentication: require_authenticated
+      - model: authentik_flows.flowstagebinding
+        state: present
+        identifiers:
+          target: !Find [authentik_flows.flow, [slug, subspace-authorization]]
+          stage: !Find [authentik_stages_consent.consentstage, [name, subspace-consent]]
+          order: 10
       - model: authentik_providers_oauth2.oauth2provider
         state: present
         identifiers:
@@ -1508,7 +1536,7 @@ data:
           access_token_validity: minutes=5
           refresh_token_validity: days=30
           refresh_token_threshold: hours=1
-          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          authorization_flow: !Find [authentik_flows.flow, [slug, subspace-authorization]]
           invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
           signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
           property_mappings:
