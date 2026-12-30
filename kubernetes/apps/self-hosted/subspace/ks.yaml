@@ -3,23 +3,19 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: &app huticket
+  name: &app subspace
   namespace: &namespace self-hosted
 spec:
   targetNamespace: *namespace
   commonMetadata:
     labels:
       app.kubernetes.io/name: *app
-  components:
-    - ../../../../components/volsync
   dependsOn:
     - name: onepassword
       namespace: external-secrets
-    - name: rook-ceph-cluster
-      namespace: rook-ceph
     - name: cloudnative-pg-cluster
       namespace: database
-  path: ./kubernetes/apps/self-hosted/huticket/app
+  path: ./kubernetes/apps/self-hosted/subspace/app
   prune: true
   sourceRef:
     kind: GitRepository
@@ -32,8 +28,3 @@ spec:
   postBuild:
     substitute:
       APP: *app
-      # /data: HUTICKET_STATE_DIR (restore-detection records) and file
-      # attachments; the issues themselves are in Postgres.
-      VOLSYNC_CAPACITY: 2Gi
-      VOLSYNC_PUID: "10001"
-      VOLSYNC_PGID: "10001"
