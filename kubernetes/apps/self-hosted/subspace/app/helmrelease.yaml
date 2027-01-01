@@ -41,7 +41,7 @@ spec:
           app:
             image:
               repository: ghcr.io/heathbar2151/subspace
-              tag: v0.5.1@sha256:2366e9b42d54e648af7f3d9eeb73f4a104df22fef3e7bcea8529f1aa65a95119
+              tag: v0.6.0@sha256:fb1b4b051cb0a2064b8dacff0cd1e454fb05acfbcb7a5b19a57e3350a7f68209
             env:
               # Secrets as files; with both the variable and its _FILE
               # set, subspace refuses to start.
